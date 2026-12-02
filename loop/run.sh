@@ -52,7 +52,8 @@ done
 trap 'rm -rf "$LOCK"' EXIT
 
 # Skip when offline instead of hanging for hours (seen: ENOTFOUND runs of 3 h).
-online() { bounded 20 curl -s -o /dev/null https://api.anthropic.com && bounded 45 git -C "$CODE" ls-remote -q origin HEAD >/dev/null 2>&1; }
+# LOOP_LOCAL=1: GitHub unreachable (e.g. port 22 blocked) — need only the API; gate on local main; keep branches local.
+online() { bounded 20 curl -s -o /dev/null https://api.anthropic.com && { [ -n "$LOOP_LOCAL" ] || bounded 45 git -C "$CODE" ls-remote -q origin HEAD >/dev/null 2>&1; }; }
 for i in 1 2 3; do online && break; [ "$i" = 3 ] && { echo "[$(date)] $ROLE: offline (API or GitHub unreachable) — skipping" >>"$LOG"; exit 0; }; sleep 300; done
 
 echo "[$(date)] start $ROLE ($MODEL)" >>"$LOG"
@@ -70,14 +71,15 @@ fi
 # Always start from the latest main, so runs never redo work that's already merged.
 cd "$CODE" || exit 1
 git checkout -q main >>"$LOG" 2>&1
-git fetch -q --prune origin >>"$LOG" 2>&1
+[ -n "$LOOP_LOCAL" ] || git fetch -q --prune origin >>"$LOG" 2>&1
 git pull -q --ff-only origin main >>"$LOG" 2>&1
 
 # Gate: build roles wait for the human to review their previous output. Without this,
 # an unattended loop re-implements the same brief every day (seen Jul-Aug 2026: 13
 # duplicate dev branches for brief 008).
 if [ "$ROLE" != "librarian" ]; then
-  PENDING=$(git branch -r --no-merged origin/main 2>/dev/null | grep -c "origin/loop/$ROLE-")
+  if [ -n "$LOOP_LOCAL" ]; then PENDING=$(git branch --no-merged main 2>/dev/null | grep -c "loop/$ROLE-")
+  else PENDING=$(git branch -r --no-merged origin/main 2>/dev/null | grep -c "origin/loop/$ROLE-"); fi
   if [ "$PENDING" -gt 0 ]; then
     echo "[$(date)] $ROLE: $PENDING unmerged loop/$ROLE branch(es) awaiting review — skipping. Merge or delete them first." >>"$LOG"
     exit 0
@@ -94,7 +96,8 @@ if [ "$ROLE" = "librarian" ]; then
     git add -A
     git -c user.name='Blindspot Librarian' -c user.email='librarian@blindspot.local' \
       commit -m "loop(librarian): ingest new spec/* reports" >>"$LOG" 2>&1
-    push_retry origin main && echo "[$(date)] librarian pushed wiki" >>"$LOG"
+    if [ -n "$LOOP_LOCAL" ]; then echo "[$(date)] librarian: LOOP_LOCAL — wiki commit kept local" >>"$LOG"
+    else push_retry origin main && echo "[$(date)] librarian pushed wiki" >>"$LOG"; fi
   else
     echo "[$(date)] librarian: no wiki changes" >>"$LOG"
   fi
@@ -126,7 +129,8 @@ else
     git add -A
     git -c user.name="blindspot-$ROLE" -c user.email="$ROLE@blindspot.local" \
       commit -m "loop($ROLE): automated run${PARTIAL:+ (PARTIAL: usage limit hit)}" >>"$LOG" 2>&1
-    push_retry origin "$BR" && echo "[$(date)] $ROLE pushed branch $BR — open a PR to review" >>"$LOG"
+    if [ -n "$LOOP_LOCAL" ]; then echo "[$(date)] $ROLE: LOOP_LOCAL — branch $BR kept local (not pushed)" >>"$LOG"
+    else push_retry origin "$BR" && echo "[$(date)] $ROLE pushed branch $BR — open a PR to review" >>"$LOG"; fi
     git checkout main >>"$LOG" 2>&1
   else
     echo "[$(date)] $ROLE: no changes" >>"$LOG"
