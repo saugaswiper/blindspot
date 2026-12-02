@@ -4,6 +4,7 @@ import { NavBar } from "@/components/NavBar";
 import { OnboardingTour, TourRestartButton } from "@/components/OnboardingTour";
 import { HeroSourceLogos } from "@/components/HeroSourceLogos";
 import { FieldExplorer } from "@/components/FieldExplorer";
+import { CorpusUpload } from "@/components/CorpusUpload";
 
 export default function HomePage() {
   return (
@@ -60,6 +61,22 @@ export default function HomePage() {
 
       {/* Search + Field Explorer — side by side, floating below hero */}
       <section className="max-w-6xl mx-auto px-4 -mt-8 pb-16 relative z-10">
+        {/* Main entry (brief 020): upload a database export */}
+        <div
+          id="upload"
+          className="rounded-xl p-6 sm:p-8 mb-6"
+          style={{
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            boxShadow: "0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)",
+          }}
+        >
+          <CorpusUpload />
+        </div>
+
+        <p className="text-xs font-medium tracking-[0.18em] uppercase mb-3 mt-2" style={{ color: "var(--muted)" }}>
+          Or start from a topic
+        </p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
           {/* Left: search */}
