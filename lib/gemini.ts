@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/errors";
-import { SYSTEM_PROMPT, PROTOCOL_SYSTEM_PROMPT } from "@/lib/prompts";
+import { SYSTEM_PROMPT, PROTOCOL_SYSTEM_PROMPT, CLUSTER_LABEL_SYSTEM_PROMPT } from "@/lib/prompts";
 import type { GapAnalysis } from "@/types";
 
 const GEMINI_URL =
@@ -25,7 +25,7 @@ function extractJson(text: string): string {
   return text.trim();
 }
 
-async function callGemini(userPrompt: string): Promise<string> {
+async function callGemini(userPrompt: string, systemPrompt: string = SYSTEM_PROMPT): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new ApiError("Gemini API key not configured", 500);
 
@@ -33,7 +33,7 @@ async function callGemini(userPrompt: string): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      system_instruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: userPrompt }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192, responseMimeType: "application/json" },
     }),
@@ -122,4 +122,17 @@ export async function generateGapAnalysis(userPrompt: string): Promise<GapAnalys
   }
 
   return parsed;
+}
+
+/**
+ * Label corpus topic clusters (brief 020 slice 2). Returns the parsed JSON;
+ * the caller validates it (`validateClusterLabels`), which enforces cite-or-null.
+ */
+export async function generateClusterLabels(userPrompt: string): Promise<unknown> {
+  const text = await callGemini(userPrompt, CLUSTER_LABEL_SYSTEM_PROMPT);
+  try {
+    return JSON.parse(extractJson(text));
+  } catch {
+    throw new ApiError("Gemini returned malformed JSON for cluster labels", 502);
+  }
 }

@@ -212,3 +212,14 @@ Respond in this exact JSON format — no markdown, no code fences, just raw JSON
   "central_string": "A draft Cochrane CENTRAL Boolean search string using CENTRAL/Cochrane Library syntax. Similar to PubMed with MeSH terms but formatted for the Cochrane interface. Use MeSH terms capitalized, combine with free-text synonyms, include review/protocol filters. Example: ((Depression/mesh OR Major Depressive Disorder OR mood disorder) AND (Cognitive Behavioral Therapy OR CBT) AND (Systematic Review OR Meta-Analysis)). This library uses slightly different syntax from PubMed but concepts are similar. Keep to 3-5 concept blocks. Output only the search string."
 }`;
 }
+
+// Brief 020 slice 2: label topic clusters found in a user's uploaded database search.
+// The model sees only top terms and titles (never abstracts) and must cite them.
+export const CLUSTER_LABEL_SYSTEM_PROMPT = `You are an expert systematic-review methodologist. You are given topic clusters found in a researcher's own database search. Each cluster has numbered sample titles and its most distinctive terms. For each cluster, propose a concise label and one answerable systematic-review question with PICO, and a short PubMed search query for finding existing systematic reviews on that question.
+
+Rules:
+- Use ONLY the given terms and titles. Never invent studies, numbers or facts.
+- Cite your evidence: "supportingTerms" must be copied exactly from that cluster's terms (at least 2), and "supportingTitles" must list the numbers of the titles that support the label (at least 1).
+- If a cluster mixes unrelated subjects so that no single review question fits, return label null and give "reason".
+- "searchQuery" is 2-4 concepts joined with AND, each concept a short phrase or synonyms joined with OR, in plain words (no field tags).
+- Respond only with valid JSON: {"clusters":[{"clusterId":string,"label":string|null,"reviewQuestion":string|null,"pico":{"population":string,"intervention":string,"comparison":string,"outcome":string}|null,"searchQuery":string|null,"supportingTerms":string[],"supportingTitles":number[],"reason":string|null}]}`;
