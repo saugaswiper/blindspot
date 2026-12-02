@@ -1,0 +1,449 @@
+{
+  "dataset": "Chan et al. 2025 Set B, doi:10.17632/7sgmg89zb6.1, CC BY 4.0",
+  "claimed": true,
+  "mix": {
+    "reviews": [
+      "CD011218",
+      "CD013042",
+      "CD015306",
+      "CD013590",
+      "CD015432",
+      "CD015067",
+      "CD015038",
+      "CD013199"
+    ],
+    "defaultK": {
+      "n": 13756,
+      "k": 17,
+      "subtopics": 66,
+      "vocabulary": 26968,
+      "purity": 0.8656586216923524,
+      "nmi": 0.6780318720655076,
+      "includeCapture": {
+        "median": 1,
+        "worst": 0.39285714285714285,
+        "perReview": [
+          {
+            "reviewId": "CD011218",
+            "n": 690,
+            "includes": 14,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013042",
+            "n": 1005,
+            "includes": 27,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD015306",
+            "n": 1671,
+            "includes": 6,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013590",
+            "n": 1852,
+            "includes": 28,
+            "includeCapture": 0.39285714285714285
+          },
+          {
+            "reviewId": "CD015432",
+            "n": 2036,
+            "includes": 43,
+            "includeCapture": 0.9767441860465116
+          },
+          {
+            "reviewId": "CD015067",
+            "n": 2068,
+            "includes": 12,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD015038",
+            "n": 2196,
+            "includes": 14,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013199",
+            "n": 2238,
+            "includes": 16,
+            "includeCapture": 1
+          }
+        ]
+      },
+      "clusterMs": 2403
+    },
+    "oracleK": {
+      "n": 13756,
+      "k": 8,
+      "subtopics": 46,
+      "vocabulary": 26968,
+      "purity": 0.8738732189589997,
+      "nmi": 0.7663294167509869,
+      "includeCapture": {
+        "median": 1,
+        "worst": 0.8571428571428571,
+        "perReview": [
+          {
+            "reviewId": "CD011218",
+            "n": 690,
+            "includes": 14,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013042",
+            "n": 1005,
+            "includes": 27,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD015306",
+            "n": 1671,
+            "includes": 6,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013590",
+            "n": 1852,
+            "includes": 28,
+            "includeCapture": 0.8571428571428571
+          },
+          {
+            "reviewId": "CD015432",
+            "n": 2036,
+            "includes": 43,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD015067",
+            "n": 2068,
+            "includes": 12,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD015038",
+            "n": 2196,
+            "includes": 14,
+            "includeCapture": 1
+          },
+          {
+            "reviewId": "CD013199",
+            "n": 2238,
+            "includes": 16,
+            "includeCapture": 1
+          }
+        ]
+      },
+      "clusterMs": 1629
+    }
+  },
+  "pipeline10k": {
+    "input": 10000,
+    "parsed": 9999,
+    "malformed": 1,
+    "afterDedupe": 9753,
+    "removed": {
+      "doi": 0,
+      "pmid": 0,
+      "titleYear": 246
+    },
+    "themes": 14,
+    "totalMs": 1471
+  },
+  "full22": {
+    "n": 142504,
+    "k": 22,
+    "subtopics": 171,
+    "vocabulary": 101247,
+    "purity": 0.7034048167068995,
+    "nmi": 0.5141908743146856,
+    "includeCapture": {
+      "median": 1,
+      "worst": 0.32142857142857145,
+      "perReview": [
+        {
+          "reviewId": "CD011218",
+          "n": 690,
+          "includes": 14,
+          "includeCapture": 0.8571428571428571
+        },
+        {
+          "reviewId": "CD012268",
+          "n": 4586,
+          "includes": 18,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013042",
+          "n": 1005,
+          "includes": 27,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013059",
+          "n": 5441,
+          "includes": 17,
+          "includeCapture": 0.9411764705882353
+        },
+        {
+          "reviewId": "CD013071",
+          "n": 9962,
+          "includes": 52,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013197",
+          "n": 2464,
+          "includes": 43,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013199",
+          "n": 2238,
+          "includes": 16,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013295",
+          "n": 3137,
+          "includes": 115,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013358",
+          "n": 3542,
+          "includes": 99,
+          "includeCapture": 0.5858585858585859
+        },
+        {
+          "reviewId": "CD013377",
+          "n": 5955,
+          "includes": 10,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013421",
+          "n": 2400,
+          "includes": 23,
+          "includeCapture": 0.9130434782608695
+        },
+        {
+          "reviewId": "CD013590",
+          "n": 1852,
+          "includes": 28,
+          "includeCapture": 0.32142857142857145
+        },
+        {
+          "reviewId": "CD013591",
+          "n": 10958,
+          "includes": 20,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013822",
+          "n": 10314,
+          "includes": 18,
+          "includeCapture": 0.9444444444444444
+        },
+        {
+          "reviewId": "CD013880",
+          "n": 11642,
+          "includes": 43,
+          "includeCapture": 0.6976744186046512
+        },
+        {
+          "reviewId": "CD014715",
+          "n": 49162,
+          "includes": 133,
+          "includeCapture": 0.5939849624060151
+        },
+        {
+          "reviewId": "CD014736",
+          "n": 6128,
+          "includes": 8,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015038",
+          "n": 2196,
+          "includes": 14,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015042",
+          "n": 3057,
+          "includes": 9,
+          "includeCapture": 0.6666666666666666
+        },
+        {
+          "reviewId": "CD015067",
+          "n": 2068,
+          "includes": 12,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015306",
+          "n": 1671,
+          "includes": 6,
+          "includeCapture": 0.8333333333333334
+        },
+        {
+          "reviewId": "CD015432",
+          "n": 2036,
+          "includes": 43,
+          "includeCapture": 1
+        }
+      ]
+    },
+    "clusterMs": 42058
+  },
+  "full22DefaultK": {
+    "n": 142504,
+    "k": 25,
+    "subtopics": 192,
+    "vocabulary": 101247,
+    "purity": 0.695552405546511,
+    "nmi": 0.5026374801947421,
+    "includeCapture": {
+      "median": 1,
+      "worst": 0.494949494949495,
+      "perReview": [
+        {
+          "reviewId": "CD011218",
+          "n": 690,
+          "includes": 14,
+          "includeCapture": 0.9285714285714286
+        },
+        {
+          "reviewId": "CD012268",
+          "n": 4586,
+          "includes": 18,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013042",
+          "n": 1005,
+          "includes": 27,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013059",
+          "n": 5441,
+          "includes": 17,
+          "includeCapture": 0.8235294117647058
+        },
+        {
+          "reviewId": "CD013071",
+          "n": 9962,
+          "includes": 52,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013197",
+          "n": 2464,
+          "includes": 43,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013199",
+          "n": 2238,
+          "includes": 16,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013295",
+          "n": 3137,
+          "includes": 115,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013358",
+          "n": 3542,
+          "includes": 99,
+          "includeCapture": 0.494949494949495
+        },
+        {
+          "reviewId": "CD013377",
+          "n": 5955,
+          "includes": 10,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013421",
+          "n": 2400,
+          "includes": 23,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013590",
+          "n": 1852,
+          "includes": 28,
+          "includeCapture": 0.8571428571428571
+        },
+        {
+          "reviewId": "CD013591",
+          "n": 10958,
+          "includes": 20,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD013822",
+          "n": 10314,
+          "includes": 18,
+          "includeCapture": 0.9444444444444444
+        },
+        {
+          "reviewId": "CD013880",
+          "n": 11642,
+          "includes": 43,
+          "includeCapture": 0.8372093023255814
+        },
+        {
+          "reviewId": "CD014715",
+          "n": 49162,
+          "includes": 133,
+          "includeCapture": 0.5864661654135338
+        },
+        {
+          "reviewId": "CD014736",
+          "n": 6128,
+          "includes": 8,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015038",
+          "n": 2196,
+          "includes": 14,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015042",
+          "n": 3057,
+          "includes": 9,
+          "includeCapture": 0.5555555555555556
+        },
+        {
+          "reviewId": "CD015067",
+          "n": 2068,
+          "includes": 12,
+          "includeCapture": 1
+        },
+        {
+          "reviewId": "CD015306",
+          "n": 1671,
+          "includes": 6,
+          "includeCapture": 0.5
+        },
+        {
+          "reviewId": "CD015432",
+          "n": 2036,
+          "includes": 43,
+          "includeCapture": 1
+        }
+      ]
+    },
+    "clusterMs": 40969
+  }
+}
