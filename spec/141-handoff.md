@@ -30,3 +30,12 @@
 - **Existing design-token issue (not this change):** navy `--on-accent` on gold `--accent` is 3.81:1 in light mode for primary buttons site-wide, including the new ones. Route it to design brief 019.
 - **Existing hydration mismatch** in `ThemeToggle` (seen in the dev console).
 - **Gates:** vitest has 12 failures (the baseline); eslint, tsc and build pass.
+
+## Addendum (2026-12-03): 50k-record check (`claimed`)
+- Set B, the first 50,000 records as CSV (99 MB), in the built-in browser (Chromium):
+  - **11.1 s** end to end;
+  - 49,906 unique records, 156 leaf topics (25 themes);
+  - longest main-thread pause 188 ms, while the cards render;
+  - page heap 36 MB.
+- Worker memory is not visible from the page. The same pipeline under Node peaks at about **570 MB** heap, freed when the worker ends. That is fine on desktop; phones and low-memory tablets are untested.
+- Fixed: the malformed count said "skipped", but entries with format problems can still be kept (for example RIS records missing `ER`). It now reads "N entries with format problems".

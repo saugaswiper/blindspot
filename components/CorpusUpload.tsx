@@ -381,7 +381,7 @@ export function CorpusUpload() {
           <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
             {phase.summary.imported.toLocaleString("en-US")} records read ({phase.summary.format.toUpperCase()}),{" "}
             {phase.summary.duplicatesRemoved.toLocaleString("en-US")} duplicates removed
-            {phase.summary.malformed ? `, ${phase.summary.malformed} malformed entries skipped` : ""}; {(phase.summary.ms / 1000).toFixed(1)} s.
+            {phase.summary.malformed ? `, ${phase.summary.malformed} ${phase.summary.malformed === 1 ? "entry" : "entries"} with format problems` : ""}; {(phase.summary.ms / 1000).toFixed(1)} s.
             {phase.summary.columnMapping &&
               ` Columns used: ${Object.entries(phase.summary.columnMapping)
                 .filter(([, v]) => v)
