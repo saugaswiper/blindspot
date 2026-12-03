@@ -95,14 +95,22 @@ describe("prospero", () => {
   });
 
   describe("searchProspero", () => {
-    it("returns 0 for empty queries", async () => {
-      const result = await searchProspero("");
-      expect(result).toBe(0);
+    it("returns null for the live error shape seen in the 2026-12-03 audit (HTTP 200 + status error)", async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ status: "error", errormessage: "Error code: header value undefined" }),
+      }) as unknown as typeof fetch;
+      expect(await searchProspero("depression anxiety")).toBeNull();
     });
 
-    it("returns 0 for whitespace-only queries", async () => {
+    it("returns null (not checked) for empty queries", async () => {
+      const result = await searchProspero("");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for whitespace-only queries", async () => {
       const result = await searchProspero("   ");
-      expect(result).toBe(0);
+      expect(result).toBeNull();
     });
 
     it("handles network errors gracefully", async () => {
@@ -112,10 +120,10 @@ describe("prospero", () => {
       );
 
       const result = await searchProspero("depression anxiety");
-      expect(result).toBe(0);
+      expect(result).toBeNull();
     });
 
-    it("handles non-200 responses by returning 0", async () => {
+    it("returns null, never 0, for non-200 responses", async () => {
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValue({
@@ -125,7 +133,7 @@ describe("prospero", () => {
       );
 
       const result = await searchProspero("depression anxiety");
-      expect(result).toBe(0);
+      expect(result).toBeNull();
     });
 
     it("parses successful API response", async () => {
@@ -158,7 +166,7 @@ describe("prospero", () => {
       );
 
       const result = await searchProspero("depression anxiety");
-      expect(result).toBe(0);
+      expect(result).toBeNull();
     });
 
     it("handles missing total field in response", async () => {
@@ -173,7 +181,7 @@ describe("prospero", () => {
       );
 
       const result = await searchProspero("depression anxiety");
-      expect(result).toBe(0);
+      expect(result).toBeNull();
     });
   });
 });

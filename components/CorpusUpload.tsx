@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzedTopic } from "@/lib/corpus-gap-server";
 import type { GapStatus } from "@/lib/corpus-gap";
 import { browserStore, deleteCorpus, listCorpora, type CorpusMeta } from "@/lib/corpus-store";
+import { plainRegistryQuery, registrySearchUrl } from "@/lib/registry-status";
 import {
   MAX_FILE_BYTES,
   rankTopics,
@@ -191,6 +192,21 @@ function TopicCard({ rank, topic, a, corpusId }: { rank: number; topic: LocalTop
             ) : (
               "not checked outside your export"
             )}
+          </p>
+          <p className="mt-1">
+            <span className="font-medium">Registered protocols: </span>
+            {typeof a.outside.osfRegistrations === "number" ? (
+              <a href={registrySearchUrl("osf", plainRegistryQuery(a.outside.query ?? q))} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--brand)" }}>
+                {a.outside.osfRegistrations.toLocaleString("en-US")} on OSF matching these terms<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              "OSF not checked"
+            )}
+            {"; "}
+            <a href={registrySearchUrl("prospero", q)} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--brand)" }}>
+              search PROSPERO yourself<span className="sr-only"> (opens in a new tab)</span>
+            </a>{" "}
+            (no automatic check exists)
           </p>
           <details className="mt-2">
             <summary className="cursor-pointer text-sm underline" style={{ color: "var(--brand)" }}>How this score was calculated</summary>

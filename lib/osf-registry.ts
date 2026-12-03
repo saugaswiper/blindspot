@@ -16,57 +16,40 @@
  */
 
 import { userAgent } from "@/lib/site";
-
-interface OsfRegistrationsApiResponse {
-  /** Total number of matching registrations */
-  meta?: {
-    total?: number;
-  };
-  data?: unknown[];
-}
+import { plainRegistryQuery } from "@/lib/registry-status";
 
 /**
- * Search the OSF Registries API for registered protocols matching a query.
- * Returns the count of matching OSF registrations (not the full records).
+ * Count OSF registrations matching a topic, via the SHARE full-text index
+ * (share.osf.io). The older api.osf.io `q` parameter is ignored by OSF and
+ * returned every registration (~323k) for any query (audit 2026-12-03, brief 022).
  *
- * The search is keyword-based via the OSF v2 API `q` parameter, which performs
- * a full-text search across title, description, and tags of all public registrations.
+ * Counts all OSF registrations matching the terms, not only systematic review protocols.
  *
- * @param query - The research topic query
- * @returns Promise<number> — count of matching OSF registrations (0 on any failure)
+ * @param query - Topic text; boolean operators and field tags are stripped
+ * @returns count, or null when the check could not run (never 0 on failure)
  */
-export async function searchOSFRegistrations(query: string): Promise<number> {
-  if (!query || query.trim().length === 0) {
-    return 0;
-  }
-
+export async function searchOSFRegistrations(query: string): Promise<number | null> {
+  const text = plainRegistryQuery(query ?? "");
+  if (text.length < 3) return null;
   try {
-    const url = new URL("https://api.osf.io/v2/registrations/");
-    url.searchParams.set("q", query.trim());
-    // Only return page metadata — we only need the total count, not the records.
-    // page[size]=1 minimises response payload and latency.
+    const url = new URL("https://share.osf.io/api/v3/index-card-search");
+    url.searchParams.set("cardSearchText", text);
+    url.searchParams.set("cardSearchFilter[resourceType]", "Registration");
     url.searchParams.set("page[size]", "1");
-
     const res = await fetch(url.toString(), {
-      headers: {
-        "User-Agent": userAgent("school.dharmayu@gmail.com"),
-        Accept: "application/vnd.api+json",
-      },
-      // Cache for 24 hours — OSF registration data doesn't change frequently
+      headers: { "User-Agent": userAgent(), Accept: "application/vnd.api+json" },
       next: { revalidate: 86400 },
     });
-
     if (!res.ok) {
-      console.warn(`OSF Registries API returned ${res.status}; treating as no matches`);
-      return 0;
+      console.warn(`OSF SHARE search returned ${res.status}; registry not checked`);
+      return null;
     }
-
-    const data = (await res.json()) as OsfRegistrationsApiResponse;
-    return data.meta?.total ?? 0;
+    const data = (await res.json()) as { data?: { attributes?: { totalResultCount?: unknown } } };
+    const total = data.data?.attributes?.totalResultCount;
+    return typeof total === "number" && Number.isFinite(total) ? total : null;
   } catch (error) {
-    // Network errors, malformed JSON, rate limits — never crash the search.
-    console.warn("OSF Registries search failed:", error);
-    return 0;
+    console.warn("OSF SHARE search failed:", error);
+    return null;
   }
 }
 

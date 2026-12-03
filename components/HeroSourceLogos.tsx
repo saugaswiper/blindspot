@@ -47,11 +47,6 @@ const SOURCES: Source[] = [
     name: "ClinicalTrials.gov",
     href: "https://clinicaltrials.gov/",
   },
-  {
-    kind: "text",
-    name: "PROSPERO",
-    href: "https://www.crd.york.ac.uk/prospero/",
-  },
 ];
 
 // ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import { searchExistingReviews as searchOpenAlex } from "@/lib/openalex";
 import { searchExistingReviews as searchEuropePmc } from "@/lib/europepmc";
 import { mergeReviews } from "@/lib/cron-search";
 import { isLivingReview } from "@/lib/living-review-detection";
+import { searchOSFRegistrations } from "@/lib/osf-registry";
 import {
   buildLabelPrompt,
   fallbackQuery,
@@ -86,6 +87,8 @@ export async function analyzeClusters(
     label?: (prompt: string) => Promise<unknown>;
     searchers?: Searcher[];
     currentYear?: number;
+    /** Registered-protocol count (OSF via SHARE); null = not checked. Brief 022. */
+    registry?: (query: string) => Promise<number | null>;
   } = {}
 ): Promise<{ topics: AnalyzedTopic[]; geminiCalls: number }> {
   const { labels, calls } = await labelClusters(clusters, deps.label);
@@ -110,7 +113,11 @@ export async function analyzeClusters(
       outside.set(
         c.clusterId,
         query && toCheck.has(c.clusterId)
-          ? { ...(await checkOutsideReviews(query.q, deps.searchers)), querySource: query.source }
+          ? {
+              ...(await checkOutsideReviews(query.q, deps.searchers)),
+              querySource: query.source,
+              osfRegistrations: await (deps.registry ?? searchOSFRegistrations)(query.q).catch(() => null),
+            }
           : { status: "skipped", count: 0, latestYear: null, livingReview: false, top: [], query: query?.q ?? null, querySource: query?.source }
       );
     })

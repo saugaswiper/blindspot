@@ -13,6 +13,7 @@ import type { LocalTopic } from "@/lib/corpus-ui";
 import type { RankVerdict } from "@/lib/screening-ranker";
 import { stoppingTest } from "@/lib/screening-ranker";
 import { neighbourClusters, type OrderMethod } from "@/lib/corpus-screening";
+import { registrySearchUrl, REGISTRY_LABEL, type Registry } from "@/lib/registry-status";
 import {
   browserStore,
   loadClusterRecords,
@@ -40,7 +41,7 @@ function csvCell(v: unknown) {
 export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corpusId: string; clusterId: string; initialQuestion: string }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [session, setSession] = useState<ScreeningSession | null>(null);
-  const [draft, setDraft] = useState<{ question: string; criteria: string; includeNeighbours: boolean; verdicts: RankVerdict[] }>({ question: initialQuestion, criteria: "", includeNeighbours: true, verdicts: [] });
+  const [draft, setDraft] = useState<{ question: string; criteria: string; includeNeighbours: boolean; verdicts: RankVerdict[]; registriesChecked: boolean }>({ question: initialQuestion, criteria: "", includeNeighbours: true, verdicts: [], registriesChecked: false });
   const [records, setRecords] = useState<CorpusRecord[] | null>(null);
   const [order, setOrder] = useState<{ ids: string[]; method: OrderMethod } | null>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -199,7 +200,9 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
             e.preventDefault();
             if (!draft.question.trim()) return;
             // Editing the question keeps earlier decisions.
-            persist({ ...draft, question: draft.question.trim(), criteria: draft.criteria.trim(), updatedAt: new Date().toISOString() });
+            const { registriesChecked, ...rest } = draft;
+            if (!registriesChecked) return;
+            persist({ ...rest, question: draft.question.trim(), criteria: draft.criteria.trim(), registriesCheckedAt: session ? undefined : new Date().toISOString(), updatedAt: new Date().toISOString() });
             requestAnimationFrame(() => headingRef.current?.focus());
           }}
         >
@@ -244,6 +247,26 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
               </span>
             </label>
           )}
+          <fieldset className="rounded-lg p-4 space-y-2" style={{ border: "1px solid var(--border)" }}>
+            <legend className="text-sm font-medium px-1">Before you screen: check registries</legend>
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              Another team may already be doing this review. Blindspot cannot check PROSPERO or INPLASY automatically, so search them yourself
+              for your question. Registering your own protocol before screening also prevents duplicated work.
+            </p>
+            <ul className="text-sm flex flex-wrap gap-x-4">
+              {(["prospero", "osf", "inplasy"] as Registry[]).map((r) => (
+                <li key={r}>
+                  <a href={registrySearchUrl(r, draft.question)} target="_blank" rel="noopener noreferrer" className="underline inline-flex min-h-[44px] items-center" style={{ color: "var(--brand)" }}>
+                    Search {REGISTRY_LABEL[r]}<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" required className="mt-1 h-4 w-4" checked={draft.registriesChecked} onChange={(e) => setDraft({ ...draft, registriesChecked: e.target.checked })} />
+              <span>I have searched these registries and no registered review already answers this question (or my protocol will explain the overlap).</span>
+            </label>
+          </fieldset>
           <button type="submit" className={btn} style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
             Start screening
           </button>
@@ -308,7 +331,7 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
                 setSession(null);
                 setRecords(null);
                 setOrder(null);
-                setDraft({ question: session.question, criteria: session.criteria, includeNeighbours: session.includeNeighbours, verdicts: session.verdicts });
+                setDraft({ question: session.question, criteria: session.criteria, includeNeighbours: session.includeNeighbours, verdicts: session.verdicts, registriesChecked: !!session.registriesCheckedAt });
               }}
               className={btn}
               style={{ border: "1px solid var(--border)", color: "var(--foreground)", background: "var(--surface)" }}

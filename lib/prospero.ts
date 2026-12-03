@@ -27,13 +27,16 @@ interface ProsperoApiResponse {
  * Search PROSPERO for registered systematic reviews matching a query.
  * Returns the number of matching registrations.
  *
+ * The endpoint below currently answers `{"status":"error",...}` with HTTP 200
+ * (audit 2026-12-03, brief 022), which used to be read as 0 matches. Only a
+ * numeric `total` counts now; anything else is null ("not checked"), never 0.
+ *
  * @param query - The search query (topic, title keywords, etc.)
- * @returns Promise<number> - Count of matching PROSPERO registrations
- * @throws ApiError if the PROSPERO API request fails
+ * @returns count, or null when PROSPERO could not be checked
  */
-export async function searchProspero(query: string): Promise<number> {
+export async function searchProspero(query: string): Promise<number | null> {
   if (!query || query.trim().length === 0) {
-    return 0;
+    return null;
   }
 
   try {
@@ -50,20 +53,16 @@ export async function searchProspero(query: string): Promise<number> {
     });
 
     if (!res.ok) {
-      // PROSPERO API may return 503 or other errors; don't crash
-      // Just return 0 results to allow the search to continue
-      console.warn(
-        `PROSPERO API returned ${res.status}; treating as no matches`,
-      );
-      return 0;
+      console.warn(`PROSPERO API returned ${res.status}; registry not checked`);
+      return null;
     }
 
-    const data = (await res.json()) as ProsperoApiResponse;
-    return data.total ?? 0;
+    const data = (await res.json()) as Partial<ProsperoApiResponse>;
+    return typeof data.total === "number" && Number.isFinite(data.total) ? data.total : null;
   } catch (error) {
     // Network errors, malformed JSON, etc. Don't crash the whole search.
     console.warn("PROSPERO search failed:", error);
-    return 0;
+    return null;
   }
 }
 

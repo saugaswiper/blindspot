@@ -37,6 +37,8 @@ export interface ScreeningSession {
   includeNeighbours: boolean;
   /** In the order the reviewer decided them. */
   verdicts: RankVerdict[];
+  /** When the reviewer confirmed they searched the registries (brief 022); kept with the session and exported. */
+  registriesCheckedAt?: string;
   updatedAt: string;
 }
 

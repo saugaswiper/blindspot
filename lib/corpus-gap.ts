@@ -167,6 +167,12 @@ export interface OutsideReviewCheck {
   query: string | null;
   /** Where the query came from: the model's label, or the cluster's own top terms (fallback). */
   querySource?: "label" | "terms";
+  /**
+   * OSF registrations matching the same query (brief 022): a protocol may already be
+   * registered even when no review is published. null/undefined = not checked.
+   * PROSPERO has no working API, so it is never reported as checked.
+   */
+  osfRegistrations?: number | null;
 }
 
 /**

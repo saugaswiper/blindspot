@@ -8,6 +8,7 @@ import type {
   GapDimension,
 } from "@/types";
 import { computePrismaData } from "@/lib/prisma-diagram";
+import { trustedRegistryCount } from "@/lib/registry-status";
 
 const GAP_LABELS: Record<GapDimension, string> = {
   population: "Population",
@@ -86,16 +87,16 @@ export function PrintableReport({
               <span className="stat-value">{clinicalTrialsCount.toLocaleString("en-US")}</span>
             </div>
           )}
-          {prosperoRegistrationsCount !== null && prosperoRegistrationsCount !== undefined && (
+          {trustedRegistryCount("prospero", prosperoRegistrationsCount) !== null && (
             <div>
               <span className="stat-label">PROSPERO registrations</span>
-              <span className="stat-value">{prosperoRegistrationsCount.toLocaleString("en-US")}</span>
+              <span className="stat-value">{prosperoRegistrationsCount!.toLocaleString("en-US")}</span>
             </div>
           )}
-          {osfRegistrationsCount !== null && osfRegistrationsCount !== undefined && (
+          {trustedRegistryCount("osf", osfRegistrationsCount) !== null && (
             <div>
               <span className="stat-label">OSF Registries protocols</span>
-              <span className="stat-value">{osfRegistrationsCount.toLocaleString("en-US")}</span>
+              <span className="stat-value">{osfRegistrationsCount!.toLocaleString("en-US")}</span>
             </div>
           )}
           {feasibilityScore && (
@@ -106,7 +107,7 @@ export function PrintableReport({
           )}
         </div>
 
-        {prosperoRegistrationsCount !== null && prosperoRegistrationsCount !== undefined && prosperoRegistrationsCount > 0 && (
+        {(trustedRegistryCount("prospero", prosperoRegistrationsCount) ?? 0) > 0 && (
           <div className="report-prospero-warning">
             <p style={{ marginBottom: "4pt" }}>
               <strong>PROSPERO Alert:</strong> {prosperoRegistrationsCount} systematic review{prosperoRegistrationsCount !== 1 ? "s" : ""} may already be registered on PROSPERO for this topic. Check the{" "}
@@ -114,7 +115,7 @@ export function PrintableReport({
             </p>
           </div>
         )}
-        {osfRegistrationsCount !== null && osfRegistrationsCount !== undefined && osfRegistrationsCount > 0 && (
+        {(trustedRegistryCount("osf", osfRegistrationsCount) ?? 0) > 0 && (
           <div className="report-prospero-warning">
             <p style={{ marginBottom: "4pt" }}>
               <strong>OSF Registries Alert:</strong> {osfRegistrationsCount} systematic review protocol{osfRegistrationsCount !== 1 ? "s" : ""} may already be registered on OSF Registries for this topic. Check{" "}

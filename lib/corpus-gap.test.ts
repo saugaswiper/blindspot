@@ -116,12 +116,12 @@ describe("server orchestration (no network)", () => {
       summary({ clusterId: "c", topTerms: ["x"], primaryYearHist: hist([[2024, 30]]) }),
     ];
     const label = async () => ({ clusters: [{ clusterId: "a", label: "L", searchQuery: "ketamine AND depression", supportingTerms: ["ketamine", "depression"], supportingTitles: [1] }] });
-    const { topics, geminiCalls } = await analyzeClusters(cs, { label, searchers: [async () => []], currentYear: 2026 });
+    const { topics, geminiCalls } = await analyzeClusters(cs, { label, searchers: [async () => []], currentYear: 2026, registry: async () => 7 });
     expect(geminiCalls).toBe(1);
     expect(topics[0].clusterId).toBe("a");
     expect(topics[0].opportunity.status).toBe("open_gap");
     const b = topics.find((t) => t.clusterId === "b")!;
-    expect(b.outside).toMatchObject({ status: "checked", querySource: "terms", query: "ketamine AND depression AND infusion" });
+    expect(b.outside).toMatchObject({ status: "checked", querySource: "terms", query: "ketamine AND depression AND infusion", osfRegistrations: 7 });
     const c = topics.find((t) => t.clusterId === "c")!;
     expect(c.outside.status).toBe("skipped");
     expect(c.opportunity.status).toBe("unverified");

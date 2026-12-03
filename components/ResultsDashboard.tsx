@@ -18,6 +18,7 @@ import { sanitizeBooleanString, looksLikeBooleanString, buildPubMedUrl } from "@
 import { generateBooleanSearchStrings, validateBooleanQuery } from "@/lib/boolean-search-builder";
 import { usePersistentSourceFilter } from "@/lib/use-persistent-filter";
 import { formatProsperoWarning, formatProsperoStatus } from "@/lib/prospero";
+import { trustedRegistryCount, registrySearchUrl, REGISTRY_LABEL, type Registry } from "@/lib/registry-status";
 import { formatOSFWarning, formatOSFStatus } from "@/lib/osf-registry";
 import { formatINPLASYWarning, formatINPLASYStatus } from "@/lib/inplasy";
 import { computeSourceAgreement } from "@/lib/source-agreement";
@@ -586,6 +587,27 @@ function PublicViewerBanner({ query }: { query: string }) {
   );
 }
 
+
+/** Brief 022: a registry Blindspot could not check automatically. Never shown as "no match". */
+function RegistryNotChecked({ registry, query }: { registry: Registry; query: string }) {
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-[0.15em] mb-1" style={{ color: "var(--muted)" }}>{REGISTRY_LABEL[registry]}</p>
+      <a
+        href={registrySearchUrl(registry, query)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border underline"
+        style={{ color: "var(--foreground)", borderColor: "var(--border)" }}
+        aria-label={`${REGISTRY_LABEL[registry]} was not checked automatically. Search it yourself (opens in a new tab)`}
+      >
+        Search manually
+      </a>
+      <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>not checked automatically</p>
+    </div>
+  );
+}
+
 export function ResultsDashboard({
   resultId,
   searchId = "",
@@ -770,21 +792,16 @@ export function ResultsDashboard({
     .slice(0, 3) ?? [];
 
   // NEW-1: Compute persistent PROSPERO badge status once, outside JSX
-  const prosperoStatus =
-    prosperoRegistrationsCount !== null && prosperoRegistrationsCount !== undefined
-      ? formatProsperoStatus(prosperoRegistrationsCount)
-      : null;
+  // Brief 022: only trusted registry counts are shown as checked (see lib/registry-status.ts).
+  const prosperoTrusted = trustedRegistryCount("prospero", prosperoRegistrationsCount);
+  const osfTrusted = trustedRegistryCount("osf", osfRegistrationsCount);
+  const inplasyTrusted = trustedRegistryCount("inplasy", inplasyCount);
+  const prosperoStatus = prosperoTrusted !== null ? formatProsperoStatus(prosperoTrusted) : null;
 
   // ACC-6: Compute OSF registry badge status once, outside JSX
-  const osfStatus =
-    osfRegistrationsCount !== null && osfRegistrationsCount !== undefined
-      ? formatOSFStatus(osfRegistrationsCount)
-      : null;
+  const osfStatus = osfTrusted !== null ? formatOSFStatus(osfTrusted) : null;
   // ACC-11: Compute INPLASY registry badge status once, outside JSX
-  const inplasyStatus =
-    inplasyCount !== null && inplasyCount !== undefined
-      ? formatINPLASYStatus(inplasyCount)
-      : null;
+  const inplasyStatus = inplasyTrusted !== null ? formatINPLASYStatus(inplasyTrusted) : null;
 
   // UI-3: Compute cache freshness when a createdAt timestamp is available.
   // null means the prop was not provided (inline search flow — always fresh).
@@ -994,11 +1011,11 @@ export function ResultsDashboard({
             </div>
           )}
           {/* NEW-1: Persistent PROSPERO indicator — always shown when count is non-null */}
-          {prosperoStatus !== null && (
+          {prosperoStatus !== null ? (
             <div>
               <p className="text-xs uppercase tracking-[0.15em] mb-1" style={{ color: "var(--muted)" }}>PROSPERO</p>
               <a
-                href={`https://www.crd.york.ac.uk/prospero/display_record.php?RecordID=&SearchTerm=${encodeURIComponent(query)}`}
+                href={registrySearchUrl("prospero", query)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-opacity hover:opacity-80 ${
@@ -1018,10 +1035,12 @@ export function ResultsDashboard({
               </a>
               <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>registry check</p>
             </div>
+          ) : (
+            <RegistryNotChecked registry="prospero" query={query} />
           )}
 
           {/* ACC-6: OSF Registries indicator — third-largest SR registry (social sciences, psychology, public health) */}
-          {osfStatus !== null && (
+          {osfStatus !== null ? (
             <div>
               <p className="text-xs uppercase tracking-[0.15em] mb-1" style={{ color: "var(--muted)" }}>OSF</p>
               <a
@@ -1045,10 +1064,12 @@ export function ResultsDashboard({
               </a>
               <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>registry check</p>
             </div>
+          ) : (
+            <RegistryNotChecked registry="osf" query={query} />
           )}
 
           {/* ACC-11: INPLASY indicator — #2 SR registry (East Asian clinical research focus) */}
-          {inplasyStatus !== null && (
+          {inplasyStatus !== null ? (
             <div>
               <p className="text-xs uppercase tracking-[0.15em] mb-1" style={{ color: "var(--muted)" }}>INPLASY</p>
               <a
@@ -1072,6 +1093,8 @@ export function ResultsDashboard({
               </a>
               <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>registry check</p>
             </div>
+          ) : (
+            <RegistryNotChecked registry="inplasy" query={query} />
           )}
 
           {localFeasibilityScore && (
@@ -1096,10 +1119,10 @@ export function ResultsDashboard({
         {/* PROSPERO detail banner — shown only when matches > 0, provides action context.
             The compact persistent badge in the metrics row above always shows
             the status (✓ No match or ⚠ N matches) regardless of count. */}
-        {prosperoRegistrationsCount !== null && prosperoRegistrationsCount !== undefined && prosperoRegistrationsCount > 0 && (
+        {prosperoTrusted !== null && prosperoTrusted > 0 && (
           <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-md">
             <p className="text-sm text-yellow-800 dark:text-yellow-300 font-medium">
-              {formatProsperoWarning(prosperoRegistrationsCount)}
+              {formatProsperoWarning(prosperoTrusted)}
             </p>
             <a
               href="https://www.crd.york.ac.uk/prospero/"
@@ -1127,10 +1150,10 @@ export function ResultsDashboard({
         )}
 
         {/* ACC-6: OSF detail banner — shown only when OSF matches > 0 */}
-        {osfRegistrationsCount !== null && osfRegistrationsCount !== undefined && osfRegistrationsCount > 0 && (
+        {osfTrusted !== null && osfTrusted > 0 && (
           <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-md">
             <p className="text-sm text-yellow-800 dark:text-yellow-300 font-medium">
-              {formatOSFWarning(osfRegistrationsCount)}
+              {formatOSFWarning(osfTrusted)}
             </p>
             <a
               href={`https://osf.io/registries/discover?q=${encodeURIComponent(query)}`}
@@ -1158,10 +1181,10 @@ export function ResultsDashboard({
         )}
 
         {/* ACC-11: INPLASY detail banner — shown only when INPLASY matches > 0 */}
-        {inplasyCount !== null && inplasyCount !== undefined && inplasyCount > 0 && (
+        {inplasyTrusted !== null && inplasyTrusted > 0 && (
           <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-md">
             <p className="text-sm text-yellow-800 dark:text-yellow-300 font-medium">
-              {formatINPLASYWarning(inplasyCount)}
+              {formatINPLASYWarning(inplasyTrusted)}
             </p>
             <a
               href={`https://inplasy.com/?s=${encodeURIComponent(query)}`}

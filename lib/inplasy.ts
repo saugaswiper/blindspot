@@ -13,53 +13,16 @@
  *               Returns `X-WP-Total` header with the full match count.
  */
 
-import { userAgent } from "@/lib/site";
-
 /**
- * Search INPLASY for registered systematic review protocols matching a query.
- * Returns the count of matching registrations.
- *
- * Uses the WordPress REST API which is available without authentication.
- * The `X-WP-Total` response header returns the full match count without
- * requiring us to fetch all records.
- *
- * @param query - The research topic query
- * @returns Promise<number> — count of matching INPLASY registrations (0 on any failure)
+ * INPLASY has no working public search API: the WordPress posts endpoint used
+ * before holds no protocols (X-WP-Total is 0 for every search, even an empty one),
+ * so every topic showed "No match" (audit 2026-12-03, brief 022). Until a real
+ * source exists this returns null ("not checked") without a network call, and
+ * the UI links to INPLASY's own search instead.
  */
-export async function searchINPLASY(query: string): Promise<number> {
-  if (!query || query.trim().length === 0) {
-    return 0;
-  }
-
-  try {
-    const url = new URL("https://inplasy.com/wp-json/wp/v2/posts");
-    url.searchParams.set("search", query.trim());
-    // per_page=1 minimises payload — we only need the X-WP-Total header.
-    url.searchParams.set("per_page", "1");
-
-    const res = await fetch(url.toString(), {
-      headers: {
-        "User-Agent": userAgent("school.dharmayu@gmail.com"),
-        Accept: "application/json",
-      },
-      // Cache for 24 hours — INPLASY registration data doesn't change frequently
-      next: { revalidate: 86400 },
-    });
-
-    if (!res.ok) {
-      console.warn(`INPLASY API returned ${res.status}; treating as no matches`);
-      return 0;
-    }
-
-    // X-WP-Total contains the full count of matching posts
-    const total = res.headers.get("X-WP-Total");
-    const count = parseInt(total ?? "0", 10);
-    return isNaN(count) ? 0 : count;
-  } catch (error) {
-    // Network errors, malformed JSON, rate limits — never crash the search.
-    console.warn("INPLASY search failed:", error);
-    return 0;
-  }
+export async function searchINPLASY(query: string): Promise<number | null> {
+  void query;
+  return null;
 }
 
 /**

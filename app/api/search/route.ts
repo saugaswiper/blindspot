@@ -332,13 +332,13 @@ export async function POST(request: Request) {
       // Cochrane Library count — supplementary source for systematic review discovery
       Cochrane.countSystematicReviews(reviewQuery),
       ClinicalTrials.countPrimaryStudies(baseQuery),
-      isQuerySubstantialEnough(baseQuery) ? searchProspero(reviewQuery) : Promise.resolve(0),
+      isQuerySubstantialEnough(baseQuery) ? searchProspero(reviewQuery) : Promise.resolve(null),
       // NEW-2: Count primary studies published in the last 3 years (PubMed only).
       PubMed.countPrimaryStudiesRecent(reviewQuery, 3),
       // ACC-6: OSF Registries — third-largest SR registry
-      isQuerySubstantialEnough(baseQuery) ? searchOSFRegistrations(reviewQuery) : Promise.resolve(0),
+      isQuerySubstantialEnough(baseQuery) ? searchOSFRegistrations(baseQuery) : Promise.resolve(null),
       // ACC-11: INPLASY — second-largest SR registry (2,370+ protocols, East Asian focus)
-      isQuerySubstantialEnough(baseQuery) ? searchINPLASY(reviewQuery) : Promise.resolve(0),
+      isQuerySubstantialEnough(baseQuery) ? searchINPLASY(reviewQuery) : Promise.resolve(null),
       // NEW-8: Living systematic reviews — continuously-updated reviews. We surface a
       // banner when count > 0 so researchers know an LSR is already tracking new evidence.
       PubMed.countLivingReviews(reviewQuery),

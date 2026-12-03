@@ -72,7 +72,7 @@ export function topicsToCsv(topics: LocalTopic[], analysis: Map<string, Analyzed
     "rank", "cluster_id", "label", "status", "score", "records", "primary_studies", "feasibility",
     "latest_review_year", "latest_review_where", "years_since_review", "primary_since_review",
     "recent_5y", "prior_5y", "living_review", "outside_reviews_found", "outside_query", "query_source",
-    "latest_outside_review", "top_terms", "review_question", "label_note",
+    "latest_outside_review", "osf_registrations", "top_terms", "review_question", "label_note",
   ];
   const rows = topics.map((t, i) => {
     const a = analysis.get(t.clusterId);
@@ -85,6 +85,7 @@ export function topicsToCsv(topics: LocalTopic[], analysis: Map<string, Analyzed
       c?.recentFiveYears ?? "", c?.priorFiveYears ?? "", c ? (c.livingReview ? "yes" : "no") : "",
       a?.outside.status === "checked" ? a.outside.count : "", a?.outside.query ?? "", a?.outside.querySource ?? "",
       latest ? `${latest.title} (${latest.year})${latest.doi ? ` doi:${latest.doi}` : ""}` : "",
+      typeof a?.outside.osfRegistrations === "number" ? a.outside.osfRegistrations : "not checked",
       t.topTerms.join("; "), a?.label.reviewQuestion ?? "", a?.label.reason ?? "",
     ].map(csvCell).join(",");
   });
