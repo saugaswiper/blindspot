@@ -8,6 +8,8 @@ import { importCorpus, dedupeCorpus } from "@/lib/corpus-import";
 import { discoverTopics } from "@/lib/corpus-topics";
 import { buildClusterSummary, isReviewRecord } from "@/lib/corpus-gap";
 import { pickLeafClusters, MAX_ANALYSED, type LocalTopic, type WorkerMessage } from "@/lib/corpus-ui";
+import { browserStore, corpusIdFor, saveCorpus } from "@/lib/corpus-store";
+import type { CorpusRecord } from "@/lib/corpus-import";
 
 const post = (m: WorkerMessage) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -34,6 +36,7 @@ self.onmessage = async (e: MessageEvent<{ file: File }>) => {
     const summaries = leaves.slice(0, MAX_ANALYSED).map((c) => buildClusterSummary(c, byId));
     const topics: LocalTopic[] = leaves.map((c) => ({
       clusterId: c.clusterId,
+      parentId: c.parentId,
       parentTerms: c.parentId ? themeTerms.get(c.parentId)?.slice(0, 4) ?? null : null,
       size: c.size,
       topTerms: c.topTerms,
@@ -42,6 +45,20 @@ self.onmessage = async (e: MessageEvent<{ file: File }>) => {
       cohesion: c.cohesion,
       insideReviews: c.memberIds.reduce((n, id) => (byId.get(id) && isReviewRecord(byId.get(id)!) ? n + 1 : n), 0),
     }));
+    // Keep the records in this browser (IndexedDB), grouped by leaf topic, for screening (brief 021).
+    post({ type: "progress", stage: "saving" });
+    let corpusId: string | null = corpusIdFor(file.name, file.size, records.length);
+    let storeError: string | undefined;
+    try {
+      const kv = browserStore();
+      if (!kv) throw new Error("This browser has no local database (IndexedDB) available.");
+      const byLeaf = new Map<string, CorpusRecord[]>();
+      for (const c of leaves) byLeaf.set(c.clusterId, c.memberIds.map((id) => byId.get(id)!).filter(Boolean));
+      await saveCorpus(kv, { corpusId, fileName: file.name, createdAt: new Date().toISOString(), recordCount: records.length, topics }, byLeaf);
+    } catch (err) {
+      corpusId = null;
+      storeError = err instanceof Error ? err.message : "Could not save the records in this browser.";
+    }
     const removed = deduped.removed;
     post({
       type: "done",
@@ -57,6 +74,8 @@ self.onmessage = async (e: MessageEvent<{ file: File }>) => {
         topics,
         summaries,
         ms: Math.round(performance.now() - t0),
+        corpusId,
+        storeError,
       },
     });
   } catch (err) {

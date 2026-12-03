@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzedTopic } from "@/lib/corpus-gap-server";
 import type { GapStatus } from "@/lib/corpus-gap";
+import { browserStore, deleteCorpus, listCorpora, type CorpusMeta } from "@/lib/corpus-store";
 import {
   MAX_FILE_BYTES,
   rankTopics,
@@ -37,6 +38,7 @@ const STAGE_TEXT: Record<string, string> = {
   deduplicating: "Removing duplicates",
   clustering: "Finding topics",
   summarising: "Summarising topics",
+  saving: "Saving records in this browser",
 };
 
 const STATUS: Record<GapStatus, { text: string; color: string; bg: string }> = {
@@ -79,7 +81,7 @@ function YearTrend({ hist }: { hist: Record<string, number> }) {
   );
 }
 
-function TopicCard({ rank, topic, a }: { rank: number; topic: LocalTopic; a: AnalyzedTopic | undefined }) {
+function TopicCard({ rank, topic, a, corpusId }: { rank: number; topic: LocalTopic; a: AnalyzedTopic | undefined; corpusId: string | null }) {
   const heading = a?.label.label ?? topic.topTerms.slice(0, 4).join(" · ");
   const status = a ? STATUS[a.opportunity.status] : null;
   const c = a?.opportunity.components;
@@ -209,13 +211,18 @@ function TopicCard({ rank, topic, a }: { rank: number; topic: LocalTopic; a: Ana
         </div>
       )}
 
-      <div className="mt-4">
-        <a
-          href={`/?q=${encodeURIComponent(q)}&autosubmit=1`}
-          className="inline-flex items-center min-h-[44px] px-4 rounded-lg text-sm font-medium"
-          style={{ background: "var(--accent)", color: "var(--on-accent)" }}
-        >
-          Start a review on this topic
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {corpusId && (
+          <a
+            href={`/corpus/${corpusId}/${encodeURIComponent(topic.clusterId)}?q=${encodeURIComponent(q)}`}
+            className="inline-flex items-center min-h-[44px] px-4 rounded-lg text-sm font-medium"
+            style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+          >
+            Screen these {topic.size.toLocaleString("en-US")} records
+          </a>
+        )}
+        <a href={`/?q=${encodeURIComponent(q)}&autosubmit=1`} className="inline-flex items-center min-h-[44px] text-sm underline" style={{ color: "var(--brand)" }}>
+          Search live databases for this topic
         </a>
       </div>
     </li>
@@ -226,6 +233,13 @@ export function CorpusUpload() {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [analysis, setAnalysis] = useState<Analysis>({ kind: "none" });
   const [dragging, setDragging] = useState(false);
+  const [storageMb, setStorageMb] = useState<number | null>(null);
+  const [saved, setSaved] = useState<CorpusMeta[]>([]);
+  const refreshSaved = useCallback(() => {
+    const kv = browserStore();
+    if (kv) listCorpora(kv).then(setSaved).catch(() => setSaved([]));
+  }, []);
+  useEffect(() => refreshSaved(), [refreshSaved, phase.kind]);
   const workerRef = useRef<Worker | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
@@ -268,6 +282,7 @@ export function CorpusUpload() {
           worker.terminate();
         } else {
           setPhase({ kind: "ready", summary: m.summary });
+          navigator.storage?.estimate?.().then((e) => setStorageMb(e.usage ? Math.round(e.usage / 1048576) : null)).catch(() => {});
           worker.terminate();
           void analyse(m.summary);
           requestAnimationFrame(() => resultsRef.current?.focus());
@@ -345,6 +360,34 @@ export function CorpusUpload() {
         </label>
       </div>
 
+      {saved.length > 0 && phase.kind !== "ready" && (
+        <div className="mt-4 text-sm" style={{ color: "var(--foreground)" }}>
+          <p className="text-xs font-medium uppercase tracking-wider mb-1" style={{ color: "var(--muted)" }}>Saved in this browser</p>
+          <ul className="space-y-1">
+            {saved.map((m) => (
+              <li key={m.corpusId} className="flex flex-wrap items-center gap-x-3">
+                <span>
+                  {m.fileName} ({m.recordCount.toLocaleString("en-US")} records, {new Date(m.createdAt).toLocaleDateString()})
+                </span>
+                <button
+                  type="button"
+                  className="underline min-h-[44px]"
+                  style={{ color: "var(--brand)" }}
+                  aria-label={`Delete ${m.fileName} and its screening decisions from this browser`}
+                  onClick={async () => {
+                    const kv = browserStore();
+                    if (kv) await deleteCorpus(kv, m.corpusId);
+                    refreshSaved();
+                  }}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div aria-live="polite" className="mt-4 text-sm" style={{ color: "var(--foreground)" }}>
         {phase.kind === "working" && (
           <p className="flex items-center gap-2">
@@ -388,6 +431,29 @@ export function CorpusUpload() {
                 .map(([k, v]) => `${k} ← ${v}`)
                 .join(", ")}.`}
           </p>
+          <p className="text-xs mt-1 flex flex-wrap items-center gap-x-3" style={{ color: "var(--muted)" }}>
+            {phase.summary.corpusId ? (
+              <>
+                <span>Records are saved in this browser only{storageMb !== null ? ` (about ${storageMb} MB used)` : ""}, so you can screen a topic and come back later.</span>
+                <button
+                  type="button"
+                  className="underline min-h-[44px]"
+                  style={{ color: "var(--brand)" }}
+                  onClick={async () => {
+                    const kv = browserStore();
+                    if (kv && phase.summary.corpusId) await deleteCorpus(kv, phase.summary.corpusId);
+                    setPhase({ kind: "idle" });
+                    refreshSaved();
+                    setAnalysis({ kind: "none" });
+                  }}
+                >
+                  Delete this upload from this browser
+                </button>
+              </>
+            ) : (
+              <span>Records could not be saved in this browser ({phase.summary.storeError ?? "unknown reason"}), so screening a topic from this upload is unavailable; live search still works.</span>
+            )}
+          </p>
           {analysis.kind === "signin" && (
             <p className="mt-3 text-sm rounded-lg p-3" style={{ background: "var(--warning-bg)", color: "var(--foreground)" }}>
               <a href="/login" className="underline font-medium">Sign in</a> to check each topic for existing reviews and rank them. Topics below are ordered by size.
@@ -407,7 +473,7 @@ export function CorpusUpload() {
           )}
           <ol className="mt-4 space-y-4">
             {ranked.map((t, i) => (
-              <TopicCard key={t.clusterId} rank={i + 1} topic={t} a={byId.get(t.clusterId)} />
+              <TopicCard key={t.clusterId} rank={i + 1} topic={t} a={byId.get(t.clusterId)} corpusId={phase.summary.corpusId} />
             ))}
           </ol>
         </section>

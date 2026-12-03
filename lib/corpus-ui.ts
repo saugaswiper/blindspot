@@ -28,6 +28,7 @@ export function pickLeafClusters(result: Pick<TopicResult, "themes" | "subtopics
 /** One topic as the page shows it: local facts (never sent anywhere) plus the server's analysis when available. */
 export interface LocalTopic {
   clusterId: string;
+  parentId: string | null;
   parentTerms: string[] | null;
   size: number;
   topTerms: string[];
@@ -50,10 +51,13 @@ export interface WorkerSummary {
   /** What is sent to /api/corpus/topics (titles and counts only), largest MAX_ANALYSED topics. */
   summaries: ClusterSummary[];
   ms: number;
+  /** Local IndexedDB id for the stored corpus; null when it could not be saved (e.g. private mode, quota). */
+  corpusId: string | null;
+  storeError?: string;
 }
 
 export type WorkerMessage =
-  | { type: "progress"; stage: "reading" | "parsing" | "deduplicating" | "clustering" | "summarising"; detail?: string }
+  | { type: "progress"; stage: "reading" | "parsing" | "deduplicating" | "clustering" | "summarising" | "saving"; detail?: string }
   | { type: "done"; summary: WorkerSummary }
   | { type: "error"; message: string };
 

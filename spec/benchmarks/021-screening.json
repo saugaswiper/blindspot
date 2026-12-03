@@ -1,0 +1,221 @@
+{
+  "dataset": "Chan et al. 2025 Set B, doi:10.17632/7sgmg89zb6.1, CC BY 4.0",
+  "claimed": true,
+  "method": "protocol cold start (TF-IDF cosine to Set B protocol title+objectives+criteria) until ≥1 include and ≥1 exclude, then rankRecords active learning; re-rank every 10 decisions; oracle labels",
+  "baseline": "random order: expected recall at 50% = 0.5, WSS@95 = 0",
+  "median": {
+    "leafOnly": {
+      "recallAt50": 1,
+      "wss95": 0.656,
+      "includeCapture": 0.545
+    },
+    "withNeighbours": {
+      "recallAt50": 1,
+      "wss95": 0.734,
+      "includeCapture": 1
+    }
+  },
+  "reviews": [
+    {
+      "review": "CD011218",
+      "reviewIncludes": 14,
+      "leaf": "t2.1",
+      "leafOnly": {
+        "records": 252,
+        "includesInSet": 8,
+        "includeCapture": 0.571,
+        "recallAt50": 1,
+        "wss95": 0.779,
+        "coldStartOnlyWss95": 0.466,
+        "endToEndRecallAt50": 0.571,
+        "simMs": 270
+      },
+      "withNeighbours": {
+        "records": 709,
+        "includesInSet": 14,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.604,
+        "coldStartOnlyWss95": 0.088,
+        "endToEndRecallAt50": 1,
+        "simMs": 1548
+      }
+    },
+    {
+      "review": "CD013042",
+      "reviewIncludes": 27,
+      "leaf": "t3.4",
+      "leafOnly": {
+        "records": 300,
+        "includesInSet": 14,
+        "includeCapture": 0.519,
+        "recallAt50": 0.714,
+        "wss95": 0.257,
+        "coldStartOnlyWss95": 0.143,
+        "endToEndRecallAt50": 0.37,
+        "simMs": 289
+      },
+      "withNeighbours": {
+        "records": 921,
+        "includesInSet": 27,
+        "includeCapture": 1,
+        "recallAt50": 0.963,
+        "wss95": 0.541,
+        "coldStartOnlyWss95": 0.258,
+        "endToEndRecallAt50": 0.963,
+        "simMs": 2622
+      }
+    },
+    {
+      "review": "CD015306",
+      "reviewIncludes": 6,
+      "leaf": "t13.1",
+      "leafOnly": {
+        "records": 245,
+        "includesInSet": 2,
+        "includeCapture": 0.333,
+        "recallAt50": 1,
+        "wss95": 0.905,
+        "coldStartOnlyWss95": 0.632,
+        "endToEndRecallAt50": 0.333,
+        "simMs": 179
+      },
+      "withNeighbours": {
+        "records": 487,
+        "includesInSet": 6,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.823,
+        "coldStartOnlyWss95": 0.681,
+        "endToEndRecallAt50": 1,
+        "simMs": 641
+      }
+    },
+    {
+      "review": "CD013590",
+      "reviewIncludes": 28,
+      "leaf": "t9.2",
+      "leafOnly": {
+        "records": 389,
+        "includesInSet": 7,
+        "includeCapture": 0.25,
+        "recallAt50": 1,
+        "wss95": 0.893,
+        "coldStartOnlyWss95": 0.873,
+        "endToEndRecallAt50": 0.25,
+        "simMs": 595
+      },
+      "withNeighbours": {
+        "records": 714,
+        "includesInSet": 8,
+        "includeCapture": 0.286,
+        "recallAt50": 1,
+        "wss95": 0.907,
+        "coldStartOnlyWss95": 0.901,
+        "endToEndRecallAt50": 0.286,
+        "simMs": 1846
+      }
+    },
+    {
+      "review": "CD015432",
+      "reviewIncludes": 43,
+      "leaf": "t14.1",
+      "leafOnly": {
+        "records": 393,
+        "includesInSet": 20,
+        "includeCapture": 0.465,
+        "recallAt50": 1,
+        "wss95": 0.678,
+        "coldStartOnlyWss95": 0.68,
+        "endToEndRecallAt50": 0.465,
+        "simMs": 546
+      },
+      "withNeighbours": {
+        "records": 1124,
+        "includesInSet": 42,
+        "includeCapture": 0.977,
+        "recallAt50": 0.976,
+        "wss95": 0.691,
+        "coldStartOnlyWss95": 0.252,
+        "endToEndRecallAt50": 0.953,
+        "simMs": 3858
+      }
+    },
+    {
+      "review": "CD015067",
+      "reviewIncludes": 12,
+      "leaf": "t7.3",
+      "leafOnly": {
+        "records": 379,
+        "includesInSet": 11,
+        "includeCapture": 0.917,
+        "recallAt50": 1,
+        "wss95": 0.478,
+        "coldStartOnlyWss95": 0.206,
+        "endToEndRecallAt50": 0.917,
+        "simMs": 530
+      },
+      "withNeighbours": {
+        "records": 857,
+        "includesInSet": 12,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.679,
+        "coldStartOnlyWss95": 0.206,
+        "endToEndRecallAt50": 1,
+        "simMs": 2336
+      }
+    },
+    {
+      "review": "CD015038",
+      "reviewIncludes": 14,
+      "leaf": "t8.1",
+      "leafOnly": {
+        "records": 394,
+        "includesInSet": 11,
+        "includeCapture": 0.786,
+        "recallAt50": 1,
+        "wss95": 0.633,
+        "coldStartOnlyWss95": 0.48,
+        "endToEndRecallAt50": 0.786,
+        "simMs": 410
+      },
+      "withNeighbours": {
+        "records": 1686,
+        "includesInSet": 14,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.812,
+        "coldStartOnlyWss95": 0.673,
+        "endToEndRecallAt50": 1,
+        "simMs": 6752
+      }
+    },
+    {
+      "review": "CD013199",
+      "reviewIncludes": 16,
+      "leaf": "t5.4",
+      "leafOnly": {
+        "records": 501,
+        "includesInSet": 16,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.609,
+        "coldStartOnlyWss95": 0.192,
+        "endToEndRecallAt50": 1,
+        "simMs": 912
+      },
+      "withNeighbours": {
+        "records": 1045,
+        "includesInSet": 16,
+        "includeCapture": 1,
+        "recallAt50": 1,
+        "wss95": 0.778,
+        "coldStartOnlyWss95": 0.456,
+        "endToEndRecallAt50": 1,
+        "simMs": 3265
+      }
+    }
+  ],
+  "wallMs": 30091
+}

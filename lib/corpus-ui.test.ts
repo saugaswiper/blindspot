@@ -7,7 +7,7 @@ const cl = (clusterId: string, size: number, parentId: string | null = null): To
   clusterId, parentId, size, topTerms: ["a", "b"], representativeIds: [], cohesion: 0.3, yearHist: {}, pubTypeMix: {}, memberIds: [],
 });
 const lt = (clusterId: string, size: number): LocalTopic => ({
-  clusterId, parentTerms: null, size, topTerms: ["ketamine", "depression", "infusion", "dose", "x"], sampleTitles: ["T"], yearHist: {}, cohesion: 0.3, insideReviews: 0,
+  clusterId, parentId: null, parentTerms: null, size, topTerms: ["ketamine", "depression", "infusion", "dose", "x"], sampleTitles: ["T"], yearHist: {}, cohesion: 0.3, insideReviews: 0,
 });
 const at = (clusterId: string, score: number, label: string | null = "Ketamine for depression"): AnalyzedTopic =>
   ({
