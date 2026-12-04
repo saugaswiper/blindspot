@@ -31,10 +31,15 @@ export interface CorpusMeta {
   topics: LocalTopic[];
 }
 
+/** "upload" = every record in the upload, ranked by the question (default); "topic" = the topic (+ neighbours) only. */
+export type ScreeningScope = "upload" | "topic";
+
 export interface ScreeningSession {
   question: string;
   criteria: string;
   includeNeighbours: boolean;
+  /** Absent on sessions saved before 2026-12-03: treat as "topic". */
+  scope?: ScreeningScope;
   /** In the order the reviewer decided them. */
   verdicts: RankVerdict[];
   /** When the reviewer confirmed they searched the registries (brief 022); kept with the session and exported. */

@@ -15,11 +15,30 @@ export interface ScoredId {
   score: number;
 }
 
+interface DocVectors {
+  df: Map<string, number>;
+  tfs: Map<string, number>[];
+}
+/** Tokenised documents per records array: built once, reused on every re-rank (50k records stay fast). */
+const docCache = new WeakMap<RankRecord[], DocVectors>();
+function docVectors(records: RankRecord[]): DocVectors {
+  const hit = docCache.get(records);
+  if (hit) return hit;
+  const df = new Map<string, number>();
+  const tfs = records.map((r) => {
+    const tf = new Map<string, number>();
+    for (const t of tokenize(`${r.title} ${r.abstract ?? ""}`)) tf.set(t, (tf.get(t) ?? 0) + 1);
+    for (const t of tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
+    return tf;
+  });
+  const v = { df, tfs };
+  docCache.set(records, v);
+  return v;
+}
+
 /** Cosine similarity of each record to the protocol text, most similar first (stable). */
 export function coldStartScores(records: RankRecord[], protocolText: string): ScoredId[] {
-  const docs = records.map((r) => tokenize(`${r.title} ${r.abstract ?? ""}`));
-  const df = new Map<string, number>();
-  for (const toks of docs) for (const t of new Set(toks)) df.set(t, (df.get(t) ?? 0) + 1);
+  const { df, tfs } = docVectors(records);
   const n = records.length;
   const idf = (t: string) => Math.log((n + 1) / ((df.get(t) ?? 0) + 1)) + 1;
 
@@ -33,10 +52,8 @@ export function coldStartScores(records: RankRecord[], protocolText: string): Sc
   }
   qNorm = Math.sqrt(qNorm);
 
-  const scored = docs.map((toks, i) => {
-    if (!qNorm || !toks.length) return { id: records[i].id, score: 0, i };
-    const tf = new Map<string, number>();
-    for (const t of toks) tf.set(t, (tf.get(t) ?? 0) + 1);
+  const scored = tfs.map((tf, i) => {
+    if (!qNorm || !tf.size) return { id: records[i].id, score: 0, i };
     let dot = 0;
     let dNorm = 0;
     for (const [t, c] of tf) {

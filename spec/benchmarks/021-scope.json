@@ -1,0 +1,105 @@
+{
+  "dataset": "Chan et al. 2025 Set B, doi:10.17632/7sgmg89zb6.1, CC BY 4.0",
+  "claimed": true,
+  "corpusRecords": 13756,
+  "method": "oracle labels; protocol cold start then rankRecords active learning; re-rank every max(10, 2% screened); whole-upload run capped at 3×|A|",
+  "reviews": [
+    {
+      "review": "CD011218",
+      "includes": 14,
+      "sizeA": 709,
+      "captureA": 1,
+      "n95_A": 245,
+      "n95_whole": 332,
+      "recallAt_sizeA": {
+        "A": 1,
+        "whole": 1
+      }
+    },
+    {
+      "review": "CD013042",
+      "includes": 27,
+      "sizeA": 921,
+      "captureA": 1,
+      "n95_A": 377,
+      "n95_whole": 568,
+      "recallAt_sizeA": {
+        "A": 0.963,
+        "whole": 1
+      }
+    },
+    {
+      "review": "CD015306",
+      "includes": 6,
+      "sizeA": 487,
+      "captureA": 1,
+      "n95_A": 62,
+      "n95_whole": 47,
+      "recallAt_sizeA": {
+        "A": 1,
+        "whole": 1
+      }
+    },
+    {
+      "review": "CD013590",
+      "includes": 28,
+      "sizeA": 714,
+      "captureA": 0.286,
+      "n95_A": null,
+      "n95_whole": 350,
+      "recallAt_sizeA": {
+        "A": 0.286,
+        "whole": 0.964
+      }
+    },
+    {
+      "review": "CD015432",
+      "includes": 43,
+      "sizeA": 1124,
+      "captureA": 0.977,
+      "n95_A": 346,
+      "n95_whole": 340,
+      "recallAt_sizeA": {
+        "A": 0.953,
+        "whole": 0.953
+      }
+    },
+    {
+      "review": "CD015067",
+      "includes": 12,
+      "sizeA": 857,
+      "captureA": 1,
+      "n95_A": 232,
+      "n95_whole": 234,
+      "recallAt_sizeA": {
+        "A": 1,
+        "whole": 1
+      }
+    },
+    {
+      "review": "CD015038",
+      "includes": 14,
+      "sizeA": 1686,
+      "captureA": 1,
+      "n95_A": 232,
+      "n95_whole": 205,
+      "recallAt_sizeA": {
+        "A": 1,
+        "whole": 1
+      }
+    },
+    {
+      "review": "CD013199",
+      "includes": 16,
+      "sizeA": 1045,
+      "captureA": 1,
+      "n95_A": 180,
+      "n95_whole": 173,
+      "recallAt_sizeA": {
+        "A": 1,
+        "whole": 1
+      }
+    }
+  ],
+  "wallMs": 20817
+}

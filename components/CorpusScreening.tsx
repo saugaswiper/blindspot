@@ -21,6 +21,7 @@ import {
   loadSession,
   saveSession,
   type CorpusMeta,
+  type ScreeningScope,
   type ScreeningSession,
 } from "@/lib/corpus-store";
 import type { ScreenWorkerIn, ScreenWorkerOut } from "@/lib/corpus-screen.worker";
@@ -41,7 +42,7 @@ function csvCell(v: unknown) {
 export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corpusId: string; clusterId: string; initialQuestion: string }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [session, setSession] = useState<ScreeningSession | null>(null);
-  const [draft, setDraft] = useState<{ question: string; criteria: string; includeNeighbours: boolean; verdicts: RankVerdict[]; registriesChecked: boolean }>({ question: initialQuestion, criteria: "", includeNeighbours: true, verdicts: [], registriesChecked: false });
+  const [draft, setDraft] = useState<{ question: string; criteria: string; includeNeighbours: boolean; scope: ScreeningScope; verdicts: RankVerdict[]; registriesChecked: boolean }>({ question: initialQuestion, criteria: "", includeNeighbours: true, scope: "upload", verdicts: [], registriesChecked: false });
   const [records, setRecords] = useState<CorpusRecord[] | null>(null);
   const [order, setOrder] = useState<{ ids: string[]; method: OrderMethod } | null>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -79,7 +80,11 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
   useEffect(() => {
     if (!kv || !session || load.kind !== "ready") return;
     let live = true;
-    const leafIds = [clusterId, ...(session.includeNeighbours ? load.neighbours.map((n) => n.clusterId) : [])];
+    // Sessions saved before the scope option existed screened topic (+ neighbours) only.
+    const leafIds =
+      (session.scope ?? "topic") === "upload"
+        ? load.meta.topics.map((t) => t.clusterId)
+        : [clusterId, ...(session.includeNeighbours ? load.neighbours.map((n) => n.clusterId) : [])];
     loadClusterRecords(kv, corpusId, leafIds).then((recs) => {
       if (!live) return;
       const worker = new Worker(new URL("../lib/corpus-screen.worker.ts", import.meta.url));
@@ -97,7 +102,7 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
     };
     // Re-load only when the record set changes, not on every verdict.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kv, corpusId, clusterId, load.kind, session?.includeNeighbours, session !== null]);
+  }, [kv, corpusId, clusterId, load.kind, session?.includeNeighbours, session?.scope, session !== null]);
 
   // 3. Re-rank whenever the verdicts or the protocol change.
   useEffect(() => {
@@ -155,7 +160,8 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
 
   const { topic, neighbours, meta } = load;
   const neighbourSize = neighbours.reduce((n, t) => n + t.size, 0);
-  const total = records?.length ?? topic.size + (session?.includeNeighbours ? neighbourSize : 0);
+  const scope: ScreeningScope = session ? session.scope ?? "topic" : draft.scope;
+  const total = records?.length ?? (scope === "upload" ? meta.recordCount : topic.size + (session?.includeNeighbours ? neighbourSize : 0));
   const screened = session?.verdicts.length ?? 0;
   const includes = session?.verdicts.filter((v) => v.verdict === "include").length ?? 0;
   const stop = session && records ? stoppingTest(session.verdicts.map((v) => v.verdict === "include"), records.length) : null;
@@ -187,9 +193,10 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
         {session?.question || topic.topTerms.slice(0, 4).join(" · ")}
       </h1>
       <p className="text-sm mb-6" style={{ color: "var(--muted)" }}>
-        {topic.size.toLocaleString("en-US")} records in this topic
-        {session?.includeNeighbours && neighbourSize ? `, plus ${neighbourSize.toLocaleString("en-US")} from neighbouring topics` : ""}. Records stay in this browser; nothing is
-        uploaded while you screen.
+        {session && scope === "upload"
+          ? `All ${meta.recordCount.toLocaleString("en-US")} records in your upload, ranked by your question`
+          : `${topic.size.toLocaleString("en-US")} records in this topic${session?.includeNeighbours && neighbourSize ? `, plus ${neighbourSize.toLocaleString("en-US")} from neighbouring topics` : ""}`}
+        . Records stay in this browser; nothing is uploaded while you screen.
       </p>
 
       {!session ? (
@@ -233,20 +240,30 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
               style={{ background: "var(--background)", border: "1px solid var(--border)", color: "var(--foreground)" }}
             />
           </div>
-          {neighbours.length > 0 && (
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium mb-1">What to screen</legend>
             <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1 h-4 w-4"
-                checked={draft.includeNeighbours}
-                onChange={(e) => setDraft({ ...draft, includeNeighbours: e.target.checked })}
-              />
+              <input type="radio" name="scope" className="mt-1 h-4 w-4" checked={draft.scope === "upload"} onChange={() => setDraft({ ...draft, scope: "upload" })} />
               <span>
-                Also screen {neighbours.length} neighbouring {neighbours.length === 1 ? "topic" : "topics"} from the same theme ({neighbourSize.toLocaleString("en-US")} more
-                records). Recommended: topics are approximate, and in testing on Cochrane reviews, screening one topic alone found only about half of the included studies.
+                <strong>Your whole upload ({meta.recordCount.toLocaleString("en-US")} records), ranked by your question.</strong> Recommended. The likeliest studies come first, so you
+                screen only the top of the list, and studies outside this topic are not lost. In testing on 8 Cochrane reviews this found 95% of the included studies for all 8.
               </span>
             </label>
-          )}
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="radio"
+                name="scope"
+                className="mt-1 h-4 w-4"
+                checked={draft.scope === "topic"}
+                onChange={() => setDraft({ ...draft, scope: "topic", includeNeighbours: true })}
+              />
+              <span>
+                Only this topic{neighbours.length ? ` and its ${neighbours.length} neighbouring ${neighbours.length === 1 ? "topic" : "topics"}` : ""} (
+                {(topic.size + neighbourSize).toLocaleString("en-US")} records). A smaller set, but topics are approximate: in testing, one review lost 71% of its included
+                studies this way.
+              </span>
+            </label>
+          </fieldset>
           <fieldset className="rounded-lg p-4 space-y-2" style={{ border: "1px solid var(--border)" }}>
             <legend className="text-sm font-medium px-1">Before you screen: check registries</legend>
             <p className="text-xs" style={{ color: "var(--muted)" }}>
@@ -331,7 +348,7 @@ export function CorpusScreening({ corpusId, clusterId, initialQuestion }: { corp
                 setSession(null);
                 setRecords(null);
                 setOrder(null);
-                setDraft({ question: session.question, criteria: session.criteria, includeNeighbours: session.includeNeighbours, verdicts: session.verdicts, registriesChecked: !!session.registriesCheckedAt });
+                setDraft({ question: session.question, criteria: session.criteria, includeNeighbours: session.includeNeighbours, scope: session.scope ?? "topic", verdicts: session.verdicts, registriesChecked: !!session.registriesCheckedAt });
               }}
               className={btn}
               style={{ border: "1px solid var(--border)", color: "var(--foreground)", background: "var(--surface)" }}
