@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzedTopic } from "@/lib/corpus-gap-server";
 import type { GapStatus } from "@/lib/corpus-gap";
+import { SafeNumberTicker } from "@/components/magicui/safe";
 import { browserStore, deleteCorpus, listCorpora, type CorpusMeta } from "@/lib/corpus-store";
 import { plainRegistryQuery, registrySearchUrl } from "@/lib/registry-status";
 import {
@@ -113,7 +114,7 @@ function TopicCard({ rank, topic, a, corpusId }: { rank: number; topic: LocalTop
         {a && (
           <div className="text-right">
             <p className="text-2xl font-semibold leading-none" style={{ color: "var(--foreground)" }}>
-              {a.opportunity.score}
+              <SafeNumberTicker value={a.opportunity.score} />
               <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>
                 /100<span className="sr-only"> opportunity score</span>
               </span>

@@ -5,6 +5,8 @@ import { OnboardingTour, TourRestartButton } from "@/components/OnboardingTour";
 import { HeroSourceLogos } from "@/components/HeroSourceLogos";
 import { FieldExplorer } from "@/components/FieldExplorer";
 import { CorpusUpload } from "@/components/CorpusUpload";
+import { DotPattern } from "@/components/magicui/dot-pattern";
+import { SafeBorderBeam } from "@/components/magicui/safe";
 
 export default function HomePage() {
   return (
@@ -26,6 +28,15 @@ export default function HomePage() {
           }}
         />
 
+        {/* Magic UI dot pattern (static, decorative), fading out toward the copy */}
+        <DotPattern
+          aria-hidden="true"
+          width={22}
+          height={22}
+          cr={1.1}
+          className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(520px_circle_at_82%_35%,white,transparent)]"
+          style={{ color: "var(--on-brand)", opacity: 0.22 }}
+        />
         <div className="relative max-w-4xl mx-auto px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
           {/* Main headline — serif, editorial, large */}
           <h1
@@ -64,7 +75,7 @@ export default function HomePage() {
         {/* Main entry (brief 020): upload a database export */}
         <div
           id="upload"
-          className="rounded-xl p-6 sm:p-8 mb-6"
+          className="relative overflow-hidden rounded-xl p-6 sm:p-8 mb-6"
           style={{
             background: "var(--surface)",
             border: "1px solid var(--border)",
@@ -72,6 +83,7 @@ export default function HomePage() {
           }}
         >
           <CorpusUpload />
+          <SafeBorderBeam size={140} duration={12} borderWidth={1.5} colorFrom="var(--accent)" colorTo="var(--brand)" />
         </div>
 
         <p className="text-xs font-medium tracking-[0.18em] uppercase mb-3 mt-2" style={{ color: "var(--muted)" }}>
